@@ -1,0 +1,36 @@
+# xping-dev/action: installs one pinned, verified xping release and runs nothing.
+# No logic lives here: your workflow runs xping in its own steps, with its own credentials.
+name: Xping test guard
+description: Install a pinned, verified release of Xping, the CLI that detects weakened tests in pull requests.
+author: Xping
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  version:
+    description: Exact Xping version, e.g. 2.0.0. Pinned on purpose; there is no "latest".
+    required: true
+  token:
+    description: Token gh uses to download the public release and look up its provenance. Needs no permission; never passed to xping.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  version:
+    description: The installed version, equal to the input.
+    value: ${{ steps.install.outputs.version }}
+  path:
+    description: Absolute path of the folder that holds xping, also added to PATH for later steps.
+    value: ${{ steps.install.outputs.path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Xping
+      id: install
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: bash "$GITHUB_ACTION_PATH/install.sh"
